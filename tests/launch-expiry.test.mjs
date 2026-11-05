@@ -47,15 +47,15 @@ test('the worker check waits cheaply until the margin has passed, then proves; a
 test('a release records the alert and fails the attempt in one transaction, only while it is still that attempt', async () => {
   const client = rowCount => {
     const queries = []
-    return { queries, query: async (sql, args) => { queries.push([sql.split(/\s+/).slice(0, 3).join(' '), args]); return { rowCount: /^update/.test(sql) ? rowCount : 0 } } }
+    return { queries, query: async (sql, args) => { queries.push([sql.split(/\s+/).slice(0, 3).join(' '), args]); return { rows: [], rowCount: /^update/.test(sql) ? rowCount : 0 } } }
   }
   const proven = await proveExpiredUnlandedLaunch([provider(), provider()], row, () => now)
   const ok = client(1)
   await releaseExpiredLaunch(ok, row, proven, 'worker')
-  assert.deepEqual(ok.queries.map(([sql]) => sql), ['begin', 'insert into graduation_alerts(event_key,github_repo_id,kind,detail)', 'update markets set', 'commit'])
-  assert.deepEqual(ok.queries[1][1].slice(0, 2), ['launch-expired:sig', '123'])
-  assert.equal(JSON.parse(ok.queries[1][1][2]).reviewedBy, 'worker')
-  assert.deepEqual(ok.queries[2][1], [7, 'ambiguous', 'sig'])
+  assert.deepEqual(ok.queries.map(([sql]) => sql), ['select id from', 'begin', 'insert into graduation_alerts(event_key,github_repo_id,kind,detail)', 'update markets set', 'commit'])
+  assert.deepEqual(ok.queries[2][1].slice(0, 2), ['launch-expired:sig', '123'])
+  assert.equal(JSON.parse(ok.queries[2][1][2]).reviewedBy, 'worker')
+  assert.deepEqual(ok.queries[3][1], [7, 'ambiguous', 'sig'])
   const changed = client(0)
   await assert.rejects(() => releaseExpiredLaunch(changed, row, proven, 'worker'), /changed during review/)
   assert.equal(changed.queries.at(-1)[0], 'rollback')

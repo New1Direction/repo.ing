@@ -561,6 +561,13 @@
       "when": 1792173600000,
       "tag": "0082_hook_lab_plain_authorization",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1792173600001,
+      "tag": "0083_operator_launch_bundles",
+      "breakpoints": true
     }
   ]
 }

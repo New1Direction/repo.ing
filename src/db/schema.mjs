@@ -1685,3 +1685,23 @@ export const builderFeeCollections = pgTable('builder_fee_collections', {
   check('builder_fee_collections_positive', sql`${table.amount} > 0`),
   check('builder_fee_collections_status', sql`${table.status} in ('reviewed','pending','settled','aborted')`),
 ])
+
+// Operator's immediate ordered launch packets. Separate from Group raises and single-use website reviews.
+export const launchBundleAttempts = pgTable('launch_bundle_attempts', {
+  id: uuid('id').primaryKey(), clientId: text('client_id').notNull(), idempotencyKey: uuid('idempotency_key').notNull(),
+  requestDigest: char('request_digest', { length: 64 }).notNull(), request: jsonb('request').notNull(),
+  marketId: bigint('market_id', { mode: 'bigint' }).notNull().references(() => markets.id),
+  githubRepoId: bigint('github_repo_id', { mode: 'bigint' }).notNull().references(() => repositories.githubRepoId),
+  mint: text('mint').notNull(), state: text('state').notNull(), manifest: jsonb('manifest').notNull(),
+  manifestJSON: text('manifest_json').notNull(), manifestDigest: char('manifest_digest', { length: 64 }).notNull(),
+  transactions: jsonb('transactions').notNull(), mintSecret: text('mint_secret'), signedTransactions: jsonb('signed_transactions'),
+  signatures: jsonb('signatures'), submitDigest: char('submit_digest', { length: 64 }), bundleId: text('bundle_id'), errorCode: text('error_code'),
+  dispatchStartedAt: timestamp('dispatch_started_at', { withTimezone: true }), expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, t => [unique('launch_bundle_attempts_client_key').on(t.clientId,t.idempotencyKey), index('launch_bundle_attempts_repository').on(t.githubRepoId,t.state),
+  index('launch_bundle_attempts_expiry').on(t.expiresAt).where(sql`${t.state}='prepared'`),
+  check('launch_bundle_attempts_state',sql`${t.state} in ('prepared','cancelled','expired','signed','submitting','acknowledged','unknown','partial','finalized')`),
+  check('launch_bundle_attempts_secret',sql`(${t.state}='prepared') = (${t.mintSecret} is not null)`),
+  check('launch_bundle_attempts_signed',sql`(${t.state} in ('prepared','cancelled','expired')) = (${t.signedTransactions} is null)`),
+  check('launch_bundle_attempts_expiry_check',sql`${t.expiresAt}>${t.createdAt}`), githubOnly('launch_bundle_attempts',t)])

@@ -1,4 +1,6 @@
 <p align="center">
+
+Operator integration: the authenticated Standard launch bundle backend is implemented, disabled by default. See [setup, API and recovery](docs/OPERATOR_LAUNCH_BUNDLES.md). Production deployment and funded mainnet qualification remain separate.
   <a href="https://repo.ing"><img src="docs/assets/repoing-cover.png" alt="repo.ing — Launch open source markets. Tokenize any GitHub repo. Every trade pays the builders." width="100%"></a>
 </p>
 

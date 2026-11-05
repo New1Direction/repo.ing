@@ -1,3 +1,4 @@
+import { assertNoActiveLaunchBundle } from './launch-bundle-store.mjs'
 import { createHash } from 'node:crypto'
 import { PublicKey } from '@solana/web3.js'
 const MAINNET = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
@@ -64,6 +65,7 @@ export async function proveExpiredUnlandedLaunch(connections, market, now = Date
 // Records the release as an operator alert carrying its evidence, and marks the attempt 'failed', in one transaction and only
 // while the market is still the attempt that was proven. client: a pg client holding the repository's advisory lock.
 export async function releaseExpiredLaunch(client, market, { proof, evidence }, reviewedBy) {
+  await assertNoActiveLaunchBundle(client, market.github_repo_id)
   await client.query('begin')
   try {
     await client.query(`insert into graduation_alerts(event_key,github_repo_id,kind,detail) values($1,$2,'LAUNCH_EXPIRED',$3) on conflict(event_key) do nothing`,
