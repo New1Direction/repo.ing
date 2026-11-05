@@ -38,8 +38,6 @@ node --env-file=.env.local scripts/run-worker.mjs
 
 Set `DATABASE_URL` explicitly. Drizzle's fallback database is an older test default and should not be used accidentally. A mainnet config address has no corresponding account on a fresh local validator: create the local fixture config and use its returned address. The existing [Meteora fixture instructions](METEORA_SPIKE.md#reproduce) describe the programs and migration config required for local chain tests.
 
-The [Operator launch bundle integration](OPERATOR_LAUNCH_BUNDLES.md) adds migration 0083, an authenticated versioned API, and isolated database/controlled-chain tests.
-
 ## Environment reference
 
 | Variable | Used by | Purpose |

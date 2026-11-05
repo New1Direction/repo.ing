@@ -38,7 +38,7 @@ export const DEFAULT_GROUP_DATABASES = [
   // Launch and milestone alerts for Hugging Face model markets, and the read-only alerts preview.
   launchtest('repoing_alerts_models_test'),
   // Required (not opt-in) by replica-state, which is listed in needs-services.txt.
-  launchtest('repoing_launch_sessions_test'), launchtest('repoing_launch_bundles_test'),
+  launchtest('repoing_launch_sessions_test'),
   launchtest('repoing_verification_bonus_test'),
   launchtest('repoing_payout_address_test'),
   launchtest('repoing_hf_model_ui_test'),
@@ -91,7 +91,6 @@ export const DEFAULT_ENV = {
   BUYBACK_IMPORT_TEST_DATABASE_URL: launchtest('repoing_buyback_import_test'),
   ALERTS_MODELS_TEST_DATABASE_URL: launchtest('repoing_alerts_models_test'),
   LAUNCH_SESSIONS_TEST_DATABASE_URL: launchtest('repoing_launch_sessions_test'),
-  LAUNCH_BUNDLES_TEST_DATABASE_URL: launchtest('repoing_launch_bundles_test'),
   VERIFICATION_BONUS_TEST_DATABASE_URL: launchtest('repoing_verification_bonus_test'),
   PAYOUT_ADDRESS_TEST_DATABASE_URL: launchtest('repoing_payout_address_test'),
   HF_MODEL_UI_TEST_DATABASE_URL: launchtest('repoing_hf_model_ui_test'),

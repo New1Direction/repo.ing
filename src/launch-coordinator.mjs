@@ -1,4 +1,3 @@
-import { assertNoActiveLaunchBundle } from './launch-bundle-store.mjs'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { assertWalletAllowed } from './blocked-wallets.mjs'
 import { and, eq, inArray } from 'drizzle-orm'
@@ -70,7 +69,7 @@ export const STARS_UNREADABLE = 'GitHub did not give this repository\'s star cou
 // refusing it now would strand a filled raise.
 export function createLaunchCoordinator({ pool, launcher, fetchImpl = fetch,
   evidenceAttempts = 120, evidenceRetryMs = 250, discoveryEnabled = false, builderAllocationEnabled = false, pendingReview = null,
-  verificationBonusLamports = null, source = null, quote = SOL_QUOTE, earlyAccess = null, bundle = null, refuseTakenSymbols = false, validateImage = validateTokenImage }) {
+  verificationBonusLamports = null, source = null, quote = SOL_QUOTE, earlyAccess = null, bundle = null, refuseTakenSymbols = false }) {
   if (verificationBonusLamports !== null && (typeof verificationBonusLamports !== 'bigint' || verificationBonusLamports <= 0n)) {
     throw new Error('Verification bonus stamp must be positive bigint lamports')
   }
@@ -110,7 +109,7 @@ export function createLaunchCoordinator({ pool, launcher, fetchImpl = fetch,
       throw new Error('Token name (1–32) and symbol (1–10) are required')
     }
     if (!validTicker(tokenSymbol)) throw new Error(TICKER_MESSAGE)
-    const image = tokenImage === null ? null : await validateImage(tokenImage)
+    const image = tokenImage === null ? null : await validateTokenImage(tokenImage)
     if (requireSigner && typeof signTransaction !== 'function') throw new Error('Launcher signTransaction callback required')
     const wallet = new PublicKey(launcherWallet).toBase58()
     if (wallet === launcher.creatorWallet) throw new Error('Launcher wallet cannot be the platform creator authority')
@@ -132,7 +131,6 @@ export function createLaunchCoordinator({ pool, launcher, fetchImpl = fetch,
       // The worker releases an attempt proven never to land (src/launch-expiry.mjs) about two minutes after its review.
       throw new IncompleteLaunchError(`This repository has an incomplete launch (${market.status}) that is still being checked on Solana. If its transaction did not land, you can launch again in about two minutes.`)
     }
-    await assertNoActiveLaunchBundle(db.$client, repo.githubRepoId)
     // Every launch path (site, CLI, agents) comes through here: a live bundle keeps the repository for its own launch.
     if (!bundle) {
       const [live] = await db.select({ id: bundles.bundleId }).from(bundles)

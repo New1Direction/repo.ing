@@ -20,7 +20,6 @@ import { createLaunchEvidenceVerifier } from '../src/launch-evidence.mjs'
 import { createLaunchIndexer } from '../src/launch-indexer.mjs'
 import { createExpiredLaunchCheck } from '../src/launch-expiry.mjs'
 import { expireLaunchSessions } from '../src/launch-sessions.mjs'
-import { expireUnsignedLaunchBundles } from '../src/launch-bundle-store.mjs'
 import { createExternalFeeIndexer } from '../src/external-fee-indexer.mjs'
 import { createClaimRecovery } from '../src/claim-settlement.mjs'
 import { activateDuePayoutAddresses } from '../src/payout-address.mjs'
@@ -457,8 +456,6 @@ try {
     try { result.launches = await launches.runOnce() }
     catch (error) { result.launchError = error.message }
     // Expired launch reviews release their 'prepared' market even when no web request arrives to sweep them.
-    try { const swept = await expireUnsignedLaunchBundles(pool); if (swept.expired) result.launchBundles = swept }
-    catch { result.launchBundles = { error: 'Unsigned bundle review expiry unavailable' } }
     try { const swept = await expireLaunchSessions(pool); if (swept.removed) result.launchSessions = swept }
     catch (error) { if (error?.code !== '42P01') result.launchSessionError = 'Launch session expiry unavailable' }
     try { result.claims = await claims.runOnce() }

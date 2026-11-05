@@ -71,10 +71,7 @@ test('our stack from hook-lab\'s independent build: the ids file\'s six fields, 
   const hashes = readFileSync(`${INDEPENDENT_DIR}/ELF-HASHES.txt`, 'utf8')
   for (const [role, bytes] of Object.entries(stackFromIndependentBuild(INDEPENDENT_DIR).elfs)) assert.ok(hashes.includes(sha256(bytes)), role)
   assert.equal(stack.build.open, true)
-  // The newest local build may now contain final owner IDs. Default loading remains unreviewed in either case;
-  // only an explicit review can promote final IDs. The placeholder refusal is exercised deterministically below.
-  if (/PLACEHOLDER/i.test(ids.status ?? '')) assert.throws(() => stackFromIndependentBuild(INDEPENDENT_DIR, { reviewed: true }), /placeholder keys/)
-  else assert.equal(stackFromIndependentBuild(INDEPENDENT_DIR, { reviewed: true }).stack.status, 'reviewed')
+  assert.throws(() => stackFromIndependentBuild(INDEPENDENT_DIR, { reviewed: true }), /placeholder keys/)
 })
 
 // hook-lab's ELF-HASHES.txt formats: the annotated one (a "@ <commit>" header, then per program its name, id, raw and
@@ -114,16 +111,4 @@ test('the annotated ELF-HASHES.txt is still read: its commit header and both has
   assert.equal(stackFromIndependentBuild(syntheticBuild(t, { hashes: annotated }).dir).stack.build.source.commit, COMMIT)
   const short = syntheticBuild(t, { hashes: e => annotated(e).replace(`len ${e.swap.length} `, `len ${e.swap.length + 1} `) })
   assert.throws(() => stackFromIndependentBuild(short.dir), /swap ELF differs from ELF-HASHES.txt/)
-})
-
-
-test('independent review refuses placeholder IDs and accepts explicit final IDs in a controlled fixture', { skip: INDEPENDENT_SKIP }, t => {
-  const { dir } = syntheticBuild(t, { hashes: plain, finalLog: `== HEAD ${COMMIT} dirty=0\n` })
-  const file = path.join(dir, 'ids', 'independent.json'), ids = JSON.parse(readFileSync(file, 'utf8'))
-  writeFileSync(file, JSON.stringify({ ...ids, status: 'PLACEHOLDER: controlled test fixture' }))
-  assert.equal(stackFromIndependentBuild(dir).stack.status, 'placeholder')
-  assert.throws(() => stackFromIndependentBuild(dir, { reviewed: true }), /placeholder keys/)
-  writeFileSync(file, JSON.stringify({ ...ids, status: 'FINAL: controlled test fixture' }))
-  assert.equal(stackFromIndependentBuild(dir).stack.status, 'placeholder', 'final IDs still require explicit review')
-  assert.equal(stackFromIndependentBuild(dir, { reviewed: true }).stack.status, 'reviewed')
 })

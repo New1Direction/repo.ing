@@ -101,14 +101,6 @@ export async function validateTokenImage(value) {
   return `${PNG_PREFIX}${png.toString('base64')}`
 }
 
-// The Operator protocol binds the exact reviewed PNG bytes in its immutable manifest. Fully decode and validate the
-// same bounded 512px single-frame image as the website, then preserve those already-reviewed bytes. This is an internal
-// coordinator dependency, never a request-selectable validation bypass.
-export async function validateReviewedTokenImage(value) {
-  await validateTokenImage(value)
-  return value
-}
-
 // Small WebP renditions for in-app avatars; the 512px PNG stays canonical for on-chain metadata.
 export const TOKEN_IMAGE_WIDTHS = [64, 128, 256]
 const VARIANT_CACHE_LIMIT = 500
